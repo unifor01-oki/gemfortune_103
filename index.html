@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6366f1">
+  <meta property="og:title" content="GemFortune Quiz - 나의 보석 운세">
+  <meta property="og:description" content="15가지 질문으로 알아보는 나만의 보석과 운세">
+  <meta property="og:type" content="website">
+  <title>GemFortune Quiz - 나의 보석 운세</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <div class="nav-content">
+        <h1 class="logo">💎 GemFortune</h1>
+        <div class="nav-actions">
+          <button 
+            class="btn-icon" 
+            id="themeToggle" 
+            aria-label="테마 전환"
+            title="다크/라이트 모드 전환"
+          >
+            <span class="theme-icon">🌙</span>
+          </button>
+          <button 
+            class="btn-text" 
+            id="infoBtn"
+            aria-label="작동 원리 보기"
+          >
+            작동 원리
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <h2 class="hero-title">나의 보석 운세를 알아보세요</h2>
+        <p class="hero-description">
+          15가지 질문으로 당신만의 보석을 찾고, 오늘과 미래의 운세를 확인하세요
+        </p>
+        <button class="btn-primary" id="startBtn" aria-label="퀴즈 시작">
+          시작하기
+        </button>
+      </div>
+    </section>
+
+    <!-- Onboarding Form -->
+    <section class="form-section hidden" id="formSection">
+      <div class="container">
+        <div class="form-card">
+          <h2 class="form-title">기본 정보</h2>
+          <form id="onboardingForm">
+            <div class="form-group">
+              <label for="userName" class="label">이름 <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="userName" 
+                name="userName" 
+                class="input" 
+                placeholder="이름을 입력하세요"
+                required
+                aria-required="true"
+                autocomplete="name"
+              >
+              <span class="error-msg" id="userNameError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="birthdate" class="label">생년월일 <span class="required">*</span></label>
+              <div class="birthdate-input-group">
+                <input 
+                  type="text" 
+                  id="birthdate" 
+                  name="birthdate" 
+                  class="input" 
+                  placeholder="YYYY-MM-DD (예: 1990-01-15)"
+                  required
+                  aria-required="true"
+                  maxlength="10"
+                  inputmode="numeric"
+                >
+                <button type="button" class="btn-icon" id="datePickerBtn" aria-label="날짜 선택기 열기" title="달력으로 선택">
+                  📅
+                </button>
+              </div>
+              <input 
+                type="date" 
+                id="birthdatePicker" 
+                class="input date-picker-hidden" 
+                style="position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px;"
+                max=""
+              >
+              <span class="error-msg" id="birthdateError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="gender" class="label">성별 (선택)</label>
+              <select id="gender" name="gender" class="input">
+                <option value="">선택 안 함</option>
+                <option value="male">남성</option>
+                <option value="female">여성</option>
+                <option value="other">기타</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full" id="formSubmitBtn">
+              퀴즈 시작
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section class="quiz-section hidden" id="quizSection">
+      <div class="container">
+        <div class="quiz-header">
+          <h2 class="quiz-title">퀴즈</h2>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-text">
+            <span id="currentQuestion">0</span> / <span id="totalQuestions">15</span>
+          </p>
+        </div>
+
+        <div class="quiz-content">
+          <div class="question-card">
+            <h3 class="question-title" id="questionTitle"></h3>
+            <div class="options-grid" id="optionsContainer" role="radiogroup"></div>
+          </div>
+
+          <div class="quiz-actions">
+            <button class="btn-secondary" id="prevBtn" disabled>
+              이전
+            </button>
+            <button class="btn-primary" id="nextBtn" disabled>
+              다음
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section hidden" id="resultsSection">
+      <div class="container">
+        <div class="results-header">
+          <div class="gem-display">
+            <div class="gem-svg-container" id="primaryGemSvg"></div>
+            <div class="gem-badges">
+              <span class="gem-badge primary" id="primaryGemBadge"></span>
+              <span class="gem-badge secondary" id="secondaryGemBadge"></span>
+            </div>
+          </div>
+          <div class="keywords-container" id="keywordsContainer"></div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button 
+            class="tab-btn active" 
+            data-tab="today" 
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-today"
+          >
+            오늘
+          </button>
+          <button 
+            class="tab-btn" 
+            data-tab="weekly" 
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-weekly"
+          >
+            다음주
+          </button>
+          <button 
+            class="tab-btn" 
+            data-tab="monthly" 
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-monthly"
+          >
+            월별
+          </button>
+          <button 
+            class="tab-btn" 
+            data-tab="lifestages" 
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-lifestages"
+          >
+            인생 단계
+          </button>
+        </div>
+
+        <div class="tab-content">
+          <div class="tab-pane active" id="tab-today" role="tabpanel" aria-labelledby="tab-today"></div>
+          <div class="tab-pane" id="tab-weekly" role="tabpanel" aria-labelledby="tab-weekly"></div>
+          <div class="tab-pane" id="tab-monthly" role="tabpanel" aria-labelledby="tab-monthly"></div>
+          <div class="tab-pane" id="tab-lifestages" role="tabpanel" aria-labelledby="tab-lifestages"></div>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn-secondary" id="copyResultBtn">
+            결과 복사
+          </button>
+          <button class="btn-secondary" id="shareAppBtn">
+            앱 주소 복사/공유
+          </button>
+          <button class="btn-primary" id="restartBtn">
+            다시 하기
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Info Modal -->
+  <div class="modal-overlay hidden" id="infoModal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">작동 원리</h3>
+        <button class="btn-icon" id="closeModal" aria-label="모달 닫기">
+          ✕
+        </button>
+      </div>
+      <div class="modal-content">
+        <p>
+          GemFortune Quiz는 당신의 선택과 정보를 바탕으로 보석 상징의 일반 지식을 활용해 
+          맞춤형 운세를 제공합니다.
+        </p>
+        <h4>출처 안내</h4>
+        <p>
+          본 서비스는 UNIFOR-OKI가 제작, 제공하여 공개된 보석 상식식과 의미를 바탕으로 한 엔터테인먼트 목적의 콘텐츠입니다.
+        </p>
+        <p>
+          의료, 법률, 투자 조언이 아니며, 개인적인 참고용으로만 사용하시기 바랍니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="alert" aria-live="polite"></div>
+
+  <footer class="footer">
+    <p class="footer-text">
+      © 2024 GemFortune Quiz. 엔터테인먼트 목적으로 제공되며, 
+      의료·법률·투자 조언이 아닙니다.
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
